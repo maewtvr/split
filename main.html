@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Split — make it even</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: {
+      fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] },
+      colors: { ink: '#171717', acid: '#d5ff38' },
+      boxShadow: { soft: '0 18px 60px rgba(0,0,0,.08)' }
+    }}};
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { transition: background-color .45s ease-in-out, color .45s ease-in-out; }
+    .panel, input, select, button, .chip { transition: background-color .35s ease, border-color .35s ease, color .35s ease, transform .2s ease, box-shadow .25s ease; }
+    .moon-spin { animation: turn .42s ease-in-out; }
+    @keyframes turn { from { transform: rotate(-35deg) scale(.75); opacity:.25 } to { transform:rotate(0) scale(1);opacity:1 } }
+    .step-in { animation: rise .42s ease both; }
+    @keyframes rise { from { opacity:0; transform:translateY(10px) } to {opacity:1;transform:translateY(0)} }
+    input:focus, select:focus { outline: 2px solid #a3e635; outline-offset: 2px; }
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+      padding-right: 2.8rem !important;
+      border-radius: 0.9rem !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23737373' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      background-size: 1rem;
+      box-shadow: 0 1px 2px rgba(0,0,0,.035), inset 0 1px 0 rgba(255,255,255,.55);
+    }
+    select:hover { border-color: #a3e635; box-shadow: 0 3px 10px rgba(0,0,0,.045); }
+    .dark select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a3a3a3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+    }
+    select option { background: #fff; color: #171717; }
+    .dark select option { background: #191c19; color: #f4f5f0; }
+    .mono { font-family: 'DM Mono', monospace; }
+  </style>
+</head>
+<body class="h-full bg-[#f7f8f5] text-[#171717] dark:bg-[#111311] dark:text-[#f4f5f0]">
+  <div class="min-h-screen">
+    <header class="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 sm:px-8">
+      <a href="#" class="flex items-center gap-2.5 font-bold tracking-tight text-xl"><span class="grid h-8 w-8 place-items-center rounded-xl bg-[#d5ff38] text-[#171717] text-lg">÷</span>split<span class="text-lime-600 dark:text-lime-300">.</span></a>
+      <div class="flex items-center gap-3">
+        <button id="themeToggle" aria-label="Toggle dark mode" class="grid h-10 w-10 place-items-center rounded-full border border-neutral-200 bg-white hover:-translate-y-0.5 dark:border-neutral-700 dark:bg-neutral-900">
+          <svg id="moonIcon" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z"/></svg>
+          <svg id="sunIcon" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-5 pb-16 pt-4 sm:px-8 sm:pt-6">
+      <div class="mb-6 max-w-2xl">
+        <h1 class="text-4xl font-semibold tracking-[-.055em] sm:text-6xl text-neutral-900 dark:text-neutral-100">Clear balances.</h1>
+        <p class="mt-3 max-w-lg text-base leading-7 text-neutral-500 dark:text-neutral-400">Log what everyone paid, and that's pretty much it :)</p>
+      </div>
+
+      <div>
+        <section class="panel rounded-3xl border border-neutral-200 bg-white p-5 shadow-soft dark:border-neutral-800 dark:bg-[#191c19] sm:p-8">
+          <div class="mb-8 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <span id="stepNumber" class="mono grid h-9 w-9 place-items-center rounded-xl bg-[#d5ff38] text-sm font-medium text-neutral-900">01</span>
+              <div><p id="stepEyebrow" class="text-[10px] font-semibold tracking-[.2em] text-neutral-400">STEP ONE</p><h2 id="stepTitle" class="text-xl font-semibold tracking-tight">Who's in?</h2></div>
+            </div>
+            <span id="stepCount" class="mono text-xs text-neutral-400">01 / 03</span>
+          </div>
+
+          <div id="peopleStep" class="step-in">
+            <div id="peopleList" class="space-y-3"></div>
+            <button id="addPerson" class="mt-4 flex items-center gap-2 rounded-xl border border-dashed border-neutral-300 px-4 py-3 text-sm font-medium text-neutral-500 hover:border-lime-500 hover:text-lime-700 dark:border-neutral-700 dark:hover:text-lime-300"><span class="text-lg">＋</span> Add another person</button>
+            <div class="mt-8 flex items-center justify-between border-t border-neutral-100 pt-5 dark:border-neutral-800">
+              <span id="peopleHint" class="text-xs text-neutral-400">Add at least two people to continue.</span>
+              <button id="toTransactions" class="rounded-xl bg-[#171717] px-5 py-3 text-sm font-semibold text-white hover:-translate-y-0.5 hover:bg-neutral-700 disabled:cursor-not-allowed disabled:opacity-30 dark:bg-[#d5ff38] dark:text-neutral-900 dark:hover:bg-lime-300">Continue <span class="ml-2">→</span></button>
+            </div>
+          </div>
+
+          <div id="transactionsStep" class="hidden step-in">
+            <div id="transactionsList" class="space-y-4"></div>
+            <button id="addTransaction" class="mt-4 flex items-center gap-2 rounded-xl border border-dashed border-neutral-300 px-4 py-3 text-sm font-medium text-neutral-500 hover:border-lime-500 hover:text-lime-700 dark:border-neutral-700 dark:hover:text-lime-300"><span class="text-lg">＋</span> Add expense</button>
+            <div class="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-neutral-100 pt-5 dark:border-neutral-800">
+              <button id="backPeople" class="text-sm font-medium text-neutral-500 hover:text-neutral-900 dark:hover:text-white">← Back</button>
+              <button id="calculate" class="rounded-xl bg-[#171717] px-5 py-3 text-sm font-semibold text-white hover:-translate-y-0.5 dark:bg-[#d5ff38] dark:text-neutral-900">Submit all expenses <span class="ml-2">→</span></button>
+            </div>
+          </div>
+
+          <div id="resultsStep" class="hidden step-in">
+            <div class="mb-6 rounded-2xl bg-[#f5f7ef] p-5 dark:bg-[#222820]">
+              <p class="text-xs font-semibold tracking-widest text-neutral-500">TOTAL GROUP SPEND</p>
+              <p id="totalSpend" class="mono mt-2 text-4xl font-medium tracking-tight">₹0.00</p>
+              <p id="expenseCount" class="mt-1 text-xs text-neutral-500">0 expenses logged</p>
+            </div>
+            <div class="mb-5 flex flex-wrap gap-2 border-b border-neutral-200 pb-3 dark:border-neutral-800">
+              <button id="repaymentsTab" class="rounded-xl bg-[#171717] px-4 py-2.5 text-xs font-semibold text-white dark:bg-[#d5ff38] dark:text-neutral-900">All repayments</button>
+              <button id="personTab" class="rounded-xl px-4 py-2.5 text-xs font-semibold text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800">Individual balances</button>
+              <button id="transactionsTab" class="rounded-xl px-4 py-2.5 text-xs font-semibold text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800">All transactions</button>
+            </div>
+            <section id="personPanel">
+              <p class="mb-3 text-xs leading-5 text-neutral-500 dark:text-neutral-400"></p>
+              <div id="memberTabs" class="mb-4 flex flex-wrap gap-2"></div>
+              <div id="memberBalance" class="space-y-4"></div>
+            </section>
+            <section id="transactionsPanel" class="hidden">
+              <p class="mb-4 text-xs leading-5 text-neutral-500 dark:text-neutral-400"> </p>
+              <div id="allTransactions" class="space-y-3"></div>
+            </section>
+            <section id="repaymentsPanel" class="hidden">
+              <div id="settlements" class="space-y-3"></div>
+              <div id="allEven" class="hidden rounded-2xl border border-lime-300 bg-lime-50 p-5 text-sm text-lime-900 dark:border-lime-900 dark:bg-lime-950/30 dark:text-lime-200">Everyone is all square. Nice work ✨</div>
+            </section>
+            <div class="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-neutral-100 pt-5 dark:border-neutral-800">
+              <button id="editExpenses" class="text-sm font-medium text-neutral-500 hover:text-neutral-900 dark:hover:text-white">← Edit expenses</button>
+              <button id="startOver" class="rounded-xl bg-[#d5ff38] px-5 py-3 text-sm font-semibold text-neutral-900 hover:-translate-y-0.5">New split ↻</button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+      <footer class="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 pt-5 text-[10px] tracking-widest text-neutral-400 dark:border-neutral-800"><span>© SPLIT.</span></footer>
+    </main>
+  </div>
+
+<script>
+const $ = s => document.querySelector(s);
+let people = [{name:'You'},{name:''}];
+let expenses = [{name:'Dinner', amount:'', payer:0, participants:[]}];
+let currentStep = 1;
+const money = n => '₹' + (n/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const escapeHtml = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderPeople(){
+  $('#peopleList').innerHTML = people.map((p,i)=>`<div class="flex items-center gap-3"><span class="mono w-6 text-xs text-neutral-400">0${i+1}</span><input data-person="${i}" value="${escapeHtml(p.name)}" placeholder="Person ${i+1}" class="min-w-0 flex-1 rounded-xl border border-neutral-200 bg-[#fafbf8] px-4 py-3 text-sm dark:border-neutral-700 dark:bg-[#111311]"><button data-remove-person="${i}" aria-label="Remove person" class="rounded-lg px-3 py-2 text-neutral-400 hover:bg-neutral-100 hover:text-red-500 dark:hover:bg-neutral-800">×</button></div>`).join('');
+  $('#peopleList').querySelectorAll('[data-person]').forEach(el=>el.addEventListener('input',e=>{people[+e.target.dataset.person].name=e.target.value; }));
+  $('#peopleList').querySelectorAll('[data-remove-person]').forEach(el=>el.addEventListener('click',e=>{if(people.length<=2)return;let i=+e.currentTarget.dataset.removePerson;people.splice(i,1);expenses.forEach(x=>{x.payer=x.payer===i?0:(x.payer>i?x.payer-1:x.payer);x.participants=x.participants.filter(v=>v!==i).map(v=>v>i?v-1:v)});renderPeople();}));
+  $('#peopleHint').textContent = people.length+' people added · at least two required';
+}
+function validPeople(){return people.length>=2 && people.every(p=>p.name.trim()) && new Set(people.map(p=>p.name.trim().toLowerCase())).size===people.length;}
+function renderExpenses(){
+  $('#transactionsList').innerHTML = expenses.map((x,i)=>{
+    const selected = x.participants.length ? x.participants : [x.payer];
+    return `<article class="rounded-2xl border border-neutral-200 p-4 dark:border-neutral-700" data-expense="${i}">
+      <div class="mb-4 flex items-center justify-between"><span class="mono text-[10px] tracking-widest text-neutral-400">EXPENSE 0${i+1}</span><button data-remove-expense="${i}" class="text-xs text-neutral-400 hover:text-red-500">Remove ×</button></div>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <label class="text-xs font-medium text-neutral-500">What was it for?<input data-field="name" value="${escapeHtml(x.name)}" placeholder="e.g. Dinner, cab, tickets" class="mt-2 w-full rounded-xl border border-neutral-200 bg-[#fafbf8] px-3 py-3 text-sm text-neutral-900 dark:border-neutral-700 dark:bg-[#111311] dark:text-white"></label>
+        <label class="text-xs font-medium text-neutral-500">Amount (₹)<input data-field="amount" type="number" min="0" step="0.01" value="${escapeHtml(x.amount)}" placeholder="0.00" class="mt-2 w-full rounded-xl border border-neutral-200 bg-[#fafbf8] px-3 py-3 text-sm text-neutral-900 dark:border-neutral-700 dark:bg-[#111311] dark:text-white"></label>
+      </div>
+      <label class="mt-4 block text-xs font-medium text-neutral-500">Paid by<select data-field="payer" class="mt-2 w-full rounded-xl border border-neutral-200 bg-[#fafbf8] px-3 py-3 text-sm text-neutral-900 dark:border-neutral-700 dark:bg-[#111311] dark:text-white">${people.map((p,j)=>`<option value="${j}" ${x.payer===j?'selected':''}>${escapeHtml(p.name||'Person '+(j+1))}</option>`).join('')}</select></label>
+      <div class="mt-4"><p class="mb-2 text-xs font-medium text-neutral-500">Split between <span class="font-normal text-neutral-400">(select everyone sharing this expense)</span></p><div class="flex flex-wrap gap-2">${people.map((p,j)=>`<label class="chip inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-2 text-xs ${selected.includes(j)?'border-lime-500 bg-lime-50 text-neutral-900 dark:bg-lime-950/40 dark:text-lime-200':'border-neutral-200 text-neutral-500 dark:border-neutral-700'}"><input type="checkbox" data-person-share="${j}" ${selected.includes(j)?'checked':''} class="accent-lime-500">${escapeHtml(p.name||'Person '+(j+1))}</label>`).join('')}</div></div>
+    </article>`;
+  }).join('');
+  $('#transactionsList').querySelectorAll('[data-expense]').forEach(card=>{
+    const i=+card.dataset.expense;
+    card.querySelectorAll('[data-field]').forEach(el=>el.addEventListener('input',e=>{const f=e.target.dataset.field;expenses[i][f]=f==='payer'?+e.target.value:e.target.value;if(f==='payer' && !expenses[i].participants.length)renderExpenses();}));
+    card.querySelectorAll('[data-person-share]').forEach(el=>el.addEventListener('change',e=>{const j=+e.target.dataset.personShare;let a=expenses[i].participants.length?expenses[i].participants.slice():[expenses[i].payer];if(e.target.checked){if(!a.includes(j))a.push(j)}else a=a.filter(v=>v!==j);expenses[i].participants=a;renderExpenses();}));
+    card.querySelector('[data-remove-expense]').addEventListener('click',()=>{expenses.splice(i,1);renderExpenses();});
+  });
+}
+function showStep(n){
+  currentStep=n;
+  ['peopleStep','transactionsStep','resultsStep'].forEach((id,i)=>$('#'+id).classList.toggle('hidden',i!==n-1));
+  $('#stepNumber').textContent='0'+n;$('#stepEyebrow').textContent='STEP '+['ONE','TWO','THREE'][n-1];
+  $('#stepTitle').textContent=["Who's in?",'Log the expenses','Group balances'][n-1];$('#stepCount').textContent='0'+n+' / 03';
+}
+$('#addPerson').onclick=()=>{people.push({name:''});renderPeople();};
+$('#toTransactions').onclick=()=>{if(!validPeople()){alert('Add at least two people, give everyone a name, and make sure names are unique.');return;}expenses.forEach(x=>{if(!x.participants.length)x.participants=[x.payer];});renderExpenses();showStep(2);};
+$('#addTransaction').onclick=()=>{expenses.push({name:'',amount:'',payer:0,participants:[0]});renderExpenses();};
+$('#backPeople').onclick=()=>showStep(1);
+$('#editExpenses').onclick=()=>showStep(2);
+let finalTransfers = [];
+let finalTotal = 0;
+let selectedMember = 0;
+
+function setResultTab(tab){
+  const tabs = ['person','transactions','repayments'];
+  tabs.forEach(name=>{
+    const active=name===tab;
+    $('#'+name+'Tab').className = active
+      ? 'rounded-xl bg-[#171717] px-4 py-2.5 text-xs font-semibold text-white dark:bg-[#d5ff38] dark:text-neutral-900'
+      : 'rounded-xl px-4 py-2.5 text-xs font-semibold text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800';
+    $('#'+name+'Panel').classList.toggle('hidden',!active);
+  });
+}
+function renderMemberBalance(){
+  $('#memberTabs').innerHTML=people.map((p,i)=>`<button data-member="${i}" class="rounded-full border px-3.5 py-2 text-xs font-medium ${selectedMember===i?'border-lime-500 bg-lime-50 text-neutral-900 dark:bg-lime-950/40 dark:text-lime-200':'border-neutral-200 text-neutral-500 dark:border-neutral-700'}">${escapeHtml(p.name)}</button>`).join('');
+  $('#memberTabs').querySelectorAll('[data-member]').forEach(btn=>btn.onclick=()=>{selectedMember=+btn.dataset.member;renderMemberBalance();});
+  const owes=finalTransfers.filter(t=>t.from===selectedMember);
+  const receives=finalTransfers.filter(t=>t.to===selectedMember);
+  const owedTotal=owes.reduce((s,t)=>s+t.amount,0);
+  const receiveTotal=receives.reduce((s,t)=>s+t.amount,0);
+  $('#memberBalance').innerHTML=`
+    <div class="grid gap-3 sm:grid-cols-2">
+      <div class="rounded-2xl bg-[#f5f7ef] p-4 dark:bg-[#222820]"><p class="text-xs font-medium text-neutral-500">You need to pay</p><p class="mono mt-2 text-2xl font-medium">${money(owedTotal)}</p></div>
+      <div class="rounded-2xl bg-[#f5f7ef] p-4 dark:bg-[#222820]"><p class="text-xs font-medium text-neutral-500">You should receive</p><p class="mono mt-2 text-2xl font-medium">${money(receiveTotal)}</p></div>
+    </div>
+    <div><h4 class="mb-2 text-sm font-semibold">Payments you need to make</h4>
+      ${owes.length?owes.map(t=>`<div class="mb-2 flex items-center justify-between gap-3 rounded-xl border border-neutral-200 p-3 dark:border-neutral-700"><span class="text-sm">Pay <strong>${escapeHtml(people[t.to].name)}</strong></span><span class="mono text-sm">${money(t.amount)}</span></div>`).join(''):'<p class="rounded-xl bg-neutral-50 p-3 text-xs text-neutral-500 dark:bg-neutral-800/60">You do not owe anyone. 🎉</p>'}
+    </div>
+    <div><h4 class="mb-2 text-sm font-semibold">Payments coming to you</h4>
+      ${receives.length?receives.map(t=>`<div class="mb-2 flex items-center justify-between gap-3 rounded-xl border border-neutral-200 p-3 dark:border-neutral-700"><span class="text-sm"><strong>${escapeHtml(people[t.from].name)}</strong> pays you</span><span class="mono text-sm">${money(t.amount)}</span></div>`).join(''):'<p class="rounded-xl bg-neutral-50 p-3 text-xs text-neutral-500 dark:bg-neutral-800/60">Nobody needs to pay you back yet.</p>'}
+    </div>`;
+}
+function renderAllTransactions(){
+  $('#allTransactions').innerHTML=expenses.map((x,i)=>{
+    const cents=Math.round((parseFloat(x.amount)||0)*100);
+    const participants=[...new Set(x.participants.length?x.participants:[x.payer])];
+    const base=Math.floor(cents/participants.length),remainder=cents%participants.length;
+    const shares=participants.map((personIndex,k)=>`${escapeHtml(people[personIndex].name)} ${money(base+(k<remainder?1:0))}`).join(' · ');
+    return `<article class="rounded-2xl border border-neutral-200 p-4 dark:border-neutral-700">
+      <div class="flex items-start justify-between gap-3"><div><p class="text-sm font-semibold">${escapeHtml(x.name)}</p><p class="mt-1 text-xs text-neutral-500">Paid by ${escapeHtml(people[x.payer].name)}</p></div><span class="mono text-sm font-medium">${money(cents)}</span></div>
+      <div class="mt-3 border-t border-neutral-100 pt-3 dark:border-neutral-800"><p class="mb-1 text-[10px] font-semibold tracking-widest text-neutral-400">SPLIT EQUALLY BETWEEN</p><p class="text-xs leading-5 text-neutral-500">${shares}</p></div>
+    </article>`;
+  }).join('');
+}
+$('#calculate').onclick=()=>{
+  if(!expenses.length){alert('Add at least one expense first.');return;}
+  let total=0;
+  // debts[from][to] is the amount `from` owes directly to `to`.
+  const debts=people.map(()=>people.map(()=>0));
+  for(const x of expenses){
+    const cents=Math.round((parseFloat(x.amount)||0)*100);
+    const participants=[...new Set(x.participants.length?x.participants:[x.payer])];
+    if(!x.name.trim()||!Number.isFinite(cents)||cents<=0||!participants.length){alert('Each expense needs a name, an amount greater than zero, and at least one person sharing it.');return;}
+    total+=cents;
+    const base=Math.floor(cents/participants.length),remainder=cents%participants.length;
+    participants.forEach((personIndex,k)=>{
+      const share=base+(k<remainder?1:0);
+      if(personIndex!==x.payer) debts[personIndex][x.payer]+=share;
+    });
+  }
+  const transfers=[];
+  for(let i=0;i<people.length;i++){
+    for(let j=i+1;j<people.length;j++){
+      const net=debts[i][j]-debts[j][i];
+      if(net>0)transfers.push({from:i,to:j,amount:net});
+      else if(net<0)transfers.push({from:j,to:i,amount:-net});
+    }
+  }
+  finalTransfers=transfers;
+  finalTotal=total;
+  selectedMember=0;
+  $('#totalSpend').textContent=money(total);
+  $('#expenseCount').textContent=expenses.length+' expense'+(expenses.length===1?'':'s')+' logged';
+  $('#settlements').innerHTML=transfers.map(t=>`<div class="flex items-center justify-between gap-3 rounded-2xl border border-neutral-200 p-4 dark:border-neutral-700"><div class="min-w-0"><p class="text-sm font-semibold">${escapeHtml(people[t.from].name)} <span class="font-normal text-neutral-400">pays</span> ${escapeHtml(people[t.to].name)}</p><p class="mt-1 text-xs text-neutral-400">Direct repayment</p></div><span class="mono whitespace-nowrap text-sm font-medium">${money(t.amount)}</span></div>`).join('');
+  $('#allEven').classList.toggle('hidden',transfers.length!==0);
+  renderMemberBalance();
+  renderAllTransactions();
+  setResultTab('repayments');
+  showStep(3);
+};
+$('#personTab').onclick=()=>setResultTab('person');
+$('#transactionsTab').onclick=()=>setResultTab('transactions');
+$('#repaymentsTab').onclick=()=>setResultTab('repayments');
+$('#startOver').onclick=()=>{people=[{name:'You'},{name:''}];expenses=[{name:'Dinner',amount:'',payer:0,participants:[]}];renderPeople();showStep(1);};
+$('#themeToggle').onclick=()=>{const dark=document.documentElement.classList.toggle('dark');$('#moonIcon').classList.toggle('hidden',dark);$('#sunIcon').classList.toggle('hidden',!dark);const icon=dark?$('#sunIcon'):$('#moonIcon');icon.classList.remove('moon-spin');void icon.offsetWidth;icon.classList.add('moon-spin');$('#themeToggle').setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');};
+renderPeople();showStep(1);
+</script>
+</body>
+</html>
