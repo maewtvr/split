@@ -1,6 +1,9 @@
 # split
 on this episode of "vibe-coding my problems away", we built a static website which allows users to log their expenses and split it among particular members. i think it's quite revolutionary for the next hangout!
 
+### stack
+html, css, js, tailwindCSS
+
 ### using the website
 head on to ` link-here-not-made-yet `
 
@@ -11,9 +14,6 @@ head on to ` link-here-not-made-yet `
 - a more-specific view of what each person needs to pay and recieve
 - total bird's eye view of the transaction and behind-the-scenes "splitting" calculations
 - dark mode: because some people are quite literally allergic to light
-
-### stack
-html, css, js, tailwindCSS
 
 ## making this your own
 - clone the repository `git clone https://github.com/maewtvr/split.git`
