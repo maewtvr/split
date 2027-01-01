@@ -4,7 +4,7 @@ on this episode of "vibe-coding my problems away", we built a static website whi
 ### using the website
 head on to ` link-here-not-made-yet `
 
-### features
+## features
 - add members
 - log total expenses for the day, and who needs to pay for each transaction.
 - displays who owes whom
@@ -15,7 +15,7 @@ head on to ` link-here-not-made-yet `
 ### stack
 html, css, js, tailwindCSS
 
-### making this your own
+## making this your own
 - clone the repository `git clone https://github.com/maewtvr/split.git`
 - open the project folder
 - open index.html
